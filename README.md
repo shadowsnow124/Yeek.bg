@@ -5,6 +5,7 @@
 [![Forks][forks-shield]][forks-url]
 [![Stargazers][stars-shield]][stars-url]
 [![Issues][issues-shield]][issues-url]
+[![MIT License][license-shield]][license-url]
 
 <!-- PROJECT LOGO -->
 <br />
@@ -211,7 +212,7 @@ Found a bug or have an idea? [Open an issue](https://github.com/shadowsnow124/Ye
 <!-- LICENSE -->
 ## License
 
-No license has been chosen yet. The models and the font have their own licenses, listed under [Acknowledgments](#acknowledgments).
+Distributed under the MIT License. See [LICENSE](LICENSE) for the full text. The models and the font have their own licenses, listed under [Acknowledgments](#acknowledgments).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -243,6 +244,8 @@ Project link: [https://github.com/shadowsnow124/Yeek.bg](https://github.com/shad
 [stars-url]: https://github.com/shadowsnow124/Yeek.bg
 [issues-shield]: https://img.shields.io/github/issues/shadowsnow124/Yeek.bg.svg?style=for-the-badge
 [issues-url]: https://github.com/shadowsnow124/Yeek.bg/issues
+[license-shield]: https://img.shields.io/github/license/shadowsnow124/Yeek.bg.svg?style=for-the-badge
+[license-url]: LICENSE
 [start-screenshot]: docs/start.jpg
 [cutout-screenshot]: docs/cutout.jpg
 [Python-badge]: https://img.shields.io/badge/Python_3.15-3776AB?style=for-the-badge&logo=python&logoColor=white
