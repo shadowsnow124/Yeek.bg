@@ -1,0 +1,12 @@
+# The libraries Yeek.bg was built and tested with, on Python 3.15 and Windows 11.
+--extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.14.1+cu130
+torchvision==0.29.1+cu130
+transformers==5.27.1
+timm==1.0.32
+kornia==0.10.0
+einops==0.8.2
+pillow==13.0.0
+numpy==2.6.0
+safetensors==0.8.0
+huggingface_hub==2.9.0

@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+.cache/
+
+# The AI models: about 1.5 GB, and GitHub refuses files over 100 MB. Setup.bat downloads them
+/models/
+
+# Personal photos in the main folder, and cut-outs made from them
+/*.jpg
+/*.jpeg
+/*.png
+/*.webp
+/spike/out/
+
+# Notes, old designs and try-outs from building this, kept on this PC only
+/docs/superpowers/
+/docs/old-design/
+/docs/old-design-apple/
+/spike/bench.py
+/spike/compare.py
+
+/.claude/

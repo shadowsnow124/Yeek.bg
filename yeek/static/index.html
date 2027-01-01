@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yeek.bg</title>
+<link rel="icon" href="data:,">
+<script src="settings.js"></script>
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<!-- The drawing used for the example on the start page -->
+<svg hidden aria-hidden="true">
+  <symbol id="duck" viewBox="0 0 400 320">
+    <path fill="#e9a400" d="M74 190c-22-8-34-30-36-46 22 12 40 12 58 8z"/>
+    <path fill="#ffc62b" d="M70 196c0-38 34-54 76-52 24 1 42 2 52-10a74 74 0 1 1 112 14c20 20 26 46 20 72-10 44-58 62-124 62S70 246 70 196z"/>
+    <path fill="#f0ac0c" d="M122 200c10-22 46-30 82-20 14 4 22 14 18 26-8 26-36 38-64 34-24-4-44-20-36-40z"/>
+    <path fill="#f2701d" d="M320 88c20-6 42-4 54 6-8 16-30 24-54 20z"/>
+    <path fill="#d9590c" d="M322 103c18 2 36 0 52-9-8 16-30 24-54 20z"/>
+    <circle cx="284" cy="78" r="11" fill="#1a2130"/><circle cx="288" cy="74" r="3.5" fill="#fff"/>
+    <path fill="#ffdf7a" d="M214 62c8-20 26-32 46-32-18 8-30 20-36 38z"/>
+  </symbol>
+  <symbol id="bathroom" viewBox="0 0 400 320" preserveAspectRatio="none">
+    <path fill="#8fd0e0" d="M0 0h400v320H0z"/>
+    <path stroke="#a9deea" stroke-width="4" d="M0 64h400M0 128h400M0 192h400M50 0v64M150 0v64M250 0v64M350 0v64M100 64v64M200 64v64M300 64v64M50 128v64M150 128v64M250 128v64M350 128v64"/>
+    <path fill="#3f97b5" d="M0 236h400v84H0z"/>
+    <path fill="#fff" opacity=".85" d="M0 246c20-18 44-16 58-2 14-20 46-20 60-2 16-18 46-16 58 2 16-20 48-18 60 0 14-18 44-18 58 0 16-18 44-18 56-2 12-12 32-12 50 0v22H0z"/>
+  </symbol>
+</svg>
+
+<header>
+  <h1><button type="button" id="home" aria-label="Yeek.bg, go to the start page" title="Start page">Yeek<span class="cut" aria-hidden="true"></span>bg</button></h1>
+  <div id="top">
+    <div class="segments" id="modes" role="group" aria-label="Mode">
+      <span class="pill" aria-hidden="true"></span>
+      <button type="button" data-mode="fast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Fast</button>
+      <button type="button" data-mode="quality"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3-5.6-3.1-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/></svg>Quality</button>
+      <button type="button" data-mode="max"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l4 6-9 10L3 10zM3 10h18M12 20L8.5 10 12 4l3.5 6z"/></svg>Max</button>
+      <button type="button" data-mode="hair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20C4 13 6 7 11 3M10 20C9 14 11 9 16 5M15 20c-1-5 1-8 5-11"/></svg>Hair &amp; fur</button>
+      <button type="button" data-mode="compare" title="See them all and pick one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h4v14H3zM10 5h4v14h-4zM17 5h4v14h-4z"/></svg>Compare</button>
+    </div>
+  </div>
+  <button type="button" class="plain" id="open-settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.8"/><circle cx="8" cy="17" r="2.8"/></svg>Settings</button>
+</header>
+
+<aside aria-label="Photos">
+  <div class="heading">
+    <h2>Photos</h2>
+    <p id="summary" role="status"></p>
+    <button type="button" class="link" id="retry-all" hidden>Retry all</button>
+  </div>
+  <ul id="list"></ul>
+  <button type="button" class="tint" data-add><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add photos</button>
+</aside>
+
+<main>
+  <section id="empty">
+    <div class="pitch">
+      <p class="hero">Keep the subject. Cut the rest.</p>
+      <p class="intro">Yeek.bg runs on this PC, so your photos stay with you.</p>
+      <button type="button" class="main" data-add><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Choose photos</button>
+      <button type="button" class="plain" id="back" hidden>Back to your photos</button>
+      <p class="hint">Drop them anywhere on this page, or paste with Ctrl+V.</p>
+      <div id="start"></div>
+      <p class="about" id="about" role="status"></p>
+    </div>
+    <div class="example" id="example" aria-hidden="true">
+      <div class="before"><svg class="room"><use href="#bathroom"/></svg><svg class="duck"><use href="#duck"/></svg></div>
+      <div class="after"><svg class="duck"><use href="#duck"/></svg></div>
+      <div class="line"></div>
+    </div>
+  </section>
+
+  <section id="stage" class="panel" hidden>
+    <div class="frame" id="frame">
+      <img id="before" alt="Original photo">
+      <div class="after" id="after"><img id="result" alt="Cut-out"></div>
+      <span class="tag left">Original</span><span class="tag right">Cut-out</span>
+      <div class="line" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>
+      </div>
+      <input type="range" id="slider" min="0" max="100" step="0.5" value="50" aria-label="Compare original and cut-out">
+    </div>
+    <div class="tiles" id="tiles" hidden></div>
+    <div class="working" id="working" aria-hidden="true" hidden>
+      <span class="row"><span id="working-text"></span><span id="working-percent"></span></span>
+      <span class="bar"><i></i></span>
+    </div>
+  </section>
+
+  <dl id="details" hidden></dl>
+
+  <div id="message" role="status">
+    <span id="message-text"></span>
+    <button type="button" class="main small" id="again" hidden>Retry</button>
+    <button type="button" class="plain small" id="use-quality" hidden>Use Quality</button>
+  </div>
+
+  <div id="dock" class="panel" hidden>
+    <div class="swatches" role="group" aria-label="Background">
+      <button type="button" class="swatch" data-background="none"><i class="clear"></i>Clear</button>
+      <button type="button" class="swatch" data-background="ffffff"><i class="white"></i>White</button>
+      <label class="swatch" data-background="color"><i class="color"></i>Color
+        <input type="color" id="color" value="#8ec5ff" aria-label="Color background"></label>
+      <button type="button" class="swatch" data-background="picture"><i class="picture">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.6"/></svg></i>Image</button>
+    </div>
+    <button type="button" class="main" id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Save PNG</button>
+  </div>
+</main>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog">
+    <div class="title"><h2 id="settings-title">Settings</h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+
+    <h3>Look</h3>
+    <fieldset><legend>Theme</legend><div class="choices">
+      <label><input type="radio" name="theme" value="light">Light</label>
+      <label><input type="radio" name="theme" value="dark">Dark</label>
+      <label><input type="radio" name="theme" value="auto">Same as system</label></div></fieldset>
+    <fieldset><legend>Color</legend><div class="colors">
+      <label title="Berry"><input type="radio" name="accent" value="berry" aria-label="Berry"><i data-accent="berry"></i></label>
+      <label title="Blue"><input type="radio" name="accent" value="blue" aria-label="Blue"><i data-accent="blue"></i></label>
+      <label title="Green"><input type="radio" name="accent" value="green" aria-label="Green"><i data-accent="green"></i></label>
+      <label title="Orange"><input type="radio" name="accent" value="orange" aria-label="Orange"><i data-accent="orange"></i></label>
+      <label title="Violet"><input type="radio" name="accent" value="violet" aria-label="Violet"><i data-accent="violet"></i></label>
+      <label title="Black (white in the dark theme)"><input type="radio" name="accent" value="black" aria-label="Black, or white in the dark theme"><i data-accent="black"></i></label></div></fieldset>
+    <fieldset><legend>Squares behind cut-outs</legend><div class="choices">
+      <label><input type="radio" name="checks" value="auto">Match theme</label>
+      <label><input type="radio" name="checks" value="light">Light</label>
+      <label><input type="radio" name="checks" value="dark">Dark</label></div></fieldset>
+    <label class="switch"><span>Animations</span><input type="checkbox" name="motion" role="switch"></label>
+
+    <h3>Cut-outs</h3>
+    <fieldset><legend>Default mode</legend><div class="choices">
+      <label><input type="radio" name="mode" value="fast">Fast</label>
+      <label><input type="radio" name="mode" value="quality">Quality</label>
+      <label><input type="radio" name="mode" value="max">Max</label>
+      <label><input type="radio" name="mode" value="hair">Hair &amp; fur</label></div></fieldset>
+    <label class="switch"><span>Speed details<small>Show time, memory and size for each cut-out</small></span><input type="checkbox" name="details" role="switch"></label>
+
+    <div class="foot"><button type="button" class="link" id="reset">Reset to default</button><button class="main small">Done</button></div>
+  </form>
+</dialog>
+
+<ul id="problems" role="alert"></ul>
+<input type="file" id="photo-files" accept="image/*" multiple hidden>
+<input type="file" id="background-file" accept="image/*" hidden>
+<div id="drop" aria-hidden="true"><p class="hero">Drop to add</p></div>
+</body>
+</html>
