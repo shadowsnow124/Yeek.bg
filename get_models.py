@@ -38,32 +38,54 @@ MODELS = {
 }
 
 
-def ready(folder: Path, files: dict[str, str]) -> bool:
+def bad_files(folder: Path, files: dict[str, str]) -> list[str]:
+    """The files that are missing or damaged."""
+    bad = []
     for name, sha256 in files.items():
         try:
             with open(folder / name, "rb") as file:
-                if hashlib.file_digest(file, "sha256").hexdigest() != sha256:
-                    return False
+                good = hashlib.file_digest(file, "sha256").hexdigest() == sha256
         except OSError:
-            return False
-    return True
+            good = False
+        if not good:
+            bad.append(name)
+    return bad
+
+
+def ready(folder: Path, files: dict[str, str]) -> bool:
+    return not bad_files(folder, files)
+
+
+def download(name: str, folder: Path, version: str, bad: list[str]) -> None:
+    from huggingface_hub import snapshot_download
+    there = [file for file in bad if (folder / file).exists()]
+    gone = [file for file in bad if file not in there]
+    # Damaged files must be forced, or they can be taken for good ones. Missing files aren't,
+    # so that a download that was cut off carries on where it stopped.
+    for files, force in ((gone, False), (there, True)):
+        if files:
+            snapshot_download(f"ZhengPeng7/{name}", revision=version, allow_patterns=files,
+                              local_dir=folder, force_download=force)
 
 
 def main():
     os.environ["HF_HOME"] = str(ROOT / ".cache" / "hf")  # leave nothing outside this folder
+    failed = []
     for name, (version, files) in MODELS.items():
         folder = ROOT / "models" / name
-        if ready(folder, files):
+        bad = bad_files(folder, files)
+        if not bad:
             print(f"{name}: already here")
             continue
         print(f"{name}: downloading", flush=True)
-        from huggingface_hub import snapshot_download
         try:
-            snapshot_download(f"ZhengPeng7/{name}", revision=version, allow_patterns=list(files), local_dir=folder)
+            download(name, folder, version, bad)
         except Exception as error:
-            sys.exit(f"{name} couldn't be downloaded. Check your internet connection, then run Setup.bat again.\n{error}")
+            print(f"{name}: {error}", flush=True)
         if not ready(folder, files):
-            sys.exit(f"{name} didn't download correctly. Delete the models\\{name} folder, then run Setup.bat again.")
+            failed.append(name)
+    if failed:
+        sys.exit(f"Couldn't download {', '.join(failed)}. Check your internet connection, then try again.")
 
 
 if __name__ == "__main__":

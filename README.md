@@ -136,7 +136,7 @@ py -3.15 -m venv .venv
 
 [![A cut-out in Yeek.bg][cutout-screenshot]](#usage)
 
-1. Double-click `Yeek.bg.bat`. The app opens in your browser. Keep the black window open while you use it.
+1. Double-click `Yeek.bg.bat`. It checks that all files and models are there, then opens the app in your browser. Keep the black window open while you use it.
 2. Add photos with the button, drop them on the page, or paste with **Ctrl+V**. **Ctrl+O** opens the file picker.
 3. Pick a mode, then drag the line to check the result.
 4. Choose a background and click **Save PNG**.
@@ -161,6 +161,8 @@ No mode wins every time. If a photo looks wrong, try **Compare**. To compare eve
 | What you see | What to do |
 |---|---|
 | "Max needs about 5 GB of free memory" (or Hair & fur) | Close some programs and press Retry, or use Quality. |
+| "MISSING" or "DAMAGED" next to a model when starting | Type Y to download it again. With N, the other modes still work. |
+| "MISSING OR OLD" next to Libraries | Run `Setup.bat` again. |
 | "The model isn't on this PC yet" | Run `Setup.bat` again. |
 | "No supported NVIDIA card was found" | Update the card's driver. Cards older than the GTX 16 series aren't supported, so the slower processor is used. |
 | "Made with Fast instead" | The graphics card ran out of memory. Close games or other heavy programs, then press Retry. |
@@ -203,8 +205,9 @@ The page talks to a small web server on your own PC (`127.0.0.1`), which other c
 |---|---|
 | `Setup.bat` | Sets everything up on a new PC |
 | `Yeek.bg.bat` | Starts the app |
+| `check.py` | Checks the files, libraries and models, then starts the app |
 | `get_models.py` | Downloads and checks the models |
-| `app.py` | The program that `Yeek.bg.bat` runs |
+| `app.py` | Starts the local server and opens the page |
 | `yeek/engine.py` | Loads and runs the models |
 | `yeek/images.py` | Opens photos, cleans edges, adds backgrounds |
 | `yeek/server.py` | The local web server |

@@ -96,6 +96,7 @@ class Engine:
         if self.device == "cuda":
             card = torch.cuda.get_device_properties(0)
             self.gpu_address = f"{card.pci_domain_id:08x}:{card.pci_bus_id:02x}:{card.pci_device_id:02x}.0"
+        self.blocked = ()  # models that failed the check at startup
         self._name = None
         self._model = None
         # Called as work goes on: ("loading", None) or ("cutting", 0 to 1).
@@ -111,6 +112,9 @@ class Engine:
             return
         if not (ROOT / "models" / name / "model.safetensors").is_file():
             raise NotDownloaded(f"The {MODES[mode].label} model isn't on this PC yet. Run Setup.bat to download it, then try again.")
+        if name in self.blocked:
+            raise NotDownloaded(f"The {MODES[mode].label} model is missing or damaged. Close the black Yeek.bg window, "
+                                "open Yeek.bg.bat again and type Y to download it.")
         start = time.perf_counter()
         self._unload()
         self.report("loading", None)

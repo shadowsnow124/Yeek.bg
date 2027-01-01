@@ -17,7 +17,8 @@ def already_running() -> bool:
         return False
 
 
-def main():
+def main(blocked=()):
+    """blocked: models that are missing or damaged, which must not be used."""
     url = f"http://127.0.0.1:{PORT}/"
     open_browser = "--no-browser" not in sys.argv
     if already_running():
@@ -32,6 +33,7 @@ def main():
     from yeek.worker import Worker
 
     worker, engine = Worker(), Engine()
+    engine.blocked = blocked
     try:
         server = make_server(worker, engine, PORT)
     except OSError:

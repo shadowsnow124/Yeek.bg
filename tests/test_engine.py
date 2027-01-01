@@ -125,6 +125,12 @@ class Downloads(unittest.TestCase):
             with self.assertRaisesRegex(NotDownloaded, "Hair & fur.*Setup.bat"):
                 Engine().prepare("hair")
 
+    def test_a_damaged_model_is_not_used(self):
+        test = Engine()
+        test.blocked = ["BiRefNet"]
+        with self.assertRaisesRegex(NotDownloaded, "damaged.*type Y"):
+            test.prepare("quality")
+
     def test_loading_time_is_measured(self):
         from transformers import AutoModelForImageSegmentation as Loader
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(engine, "ROOT", Path(folder)), \
