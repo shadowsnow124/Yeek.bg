@@ -111,6 +111,13 @@
   </div>
 </main>
 
+<section id="monitor" aria-label="How busy this PC is" hidden>
+  <div class="meter" data-meter="cpu"><span>CPU</span><b></b><svg viewBox="0 0 59 24" preserveAspectRatio="none" aria-hidden="true"><polygon/></svg></div>
+  <div class="meter" data-meter="ram"><span>RAM</span><b></b><svg viewBox="0 0 59 24" preserveAspectRatio="none" aria-hidden="true"><polygon/></svg></div>
+  <div class="meter" data-meter="gpu"><span>GPU</span><b></b><svg viewBox="0 0 59 24" preserveAspectRatio="none" aria-hidden="true"><polygon/></svg></div>
+  <div class="meter" data-meter="vram"><span>GPU memory</span><b></b><svg viewBox="0 0 59 24" preserveAspectRatio="none" aria-hidden="true"><polygon/></svg></div>
+</section>
+
 <dialog id="settings" aria-labelledby="settings-title">
   <form method="dialog">
     <div class="title"><h2 id="settings-title">Settings</h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -138,8 +145,10 @@
       <label><input type="radio" name="mode" value="fast">Fast</label>
       <label><input type="radio" name="mode" value="quality">Quality</label>
       <label><input type="radio" name="mode" value="max">Max</label>
-      <label><input type="radio" name="mode" value="hair">Hair &amp; fur</label></div></fieldset>
+      <label><input type="radio" name="mode" value="hair">Hair &amp; fur</label>
+      <label><input type="radio" name="mode" value="compare">Compare</label></div></fieldset>
     <label class="switch"><span>Speed details<small>Show time, memory and size for each cut-out</small></span><input type="checkbox" name="details" role="switch"></label>
+    <label class="switch"><span>Live monitor<small>Show how busy this PC is, updated every second</small></span><input type="checkbox" name="monitor" role="switch"></label>
 
     <div class="foot"><button type="button" class="link" id="reset">Reset to default</button><button class="main small">Done</button></div>
   </form>

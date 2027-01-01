@@ -1,10 +1,8 @@
 """Runs the models. PyTorch crashes on background threads here, so main thread only."""
-import ctypes
 import gc
 import itertools
 import os
 import time
-from ctypes import wintypes
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -21,6 +19,7 @@ import torch
 from PIL import Image
 
 from . import images
+from .monitor import free_ram_gb
 
 
 @dataclass(frozen=True)
@@ -74,22 +73,6 @@ class Cutout:
     gpu_gb: float = 0.0  # the most GPU memory used at once
 
 
-class _MemoryStatus(ctypes.Structure):
-    _fields_ = [("dwLength", wintypes.DWORD), ("dwMemoryLoad", wintypes.DWORD)] + [
-        (n, ctypes.c_ulonglong)
-        for n in ("ullTotalPhys", "ullAvailPhys", "ullTotalPageFile", "ullAvailPageFile",
-                  "ullTotalVirtual", "ullAvailVirtual", "ullAvailExtendedVirtual")
-    ]
-
-
-def free_ram_gb() -> float:
-    status = _MemoryStatus()
-    status.dwLength = ctypes.sizeof(status)
-    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
-        return float("inf")
-    return status.ullAvailPhys / 2**30
-
-
 def _usable_gpu() -> bool:
     """PyTorch also lists cards that are too old for it, so try one small calculation."""
     if not torch.cuda.is_available():
@@ -109,6 +92,10 @@ def _out_of_memory(error: Exception) -> bool:
 class Engine:
     def __init__(self):
         self.device = "cuda" if _usable_gpu() else "cpu"
+        self.gpu_address = None  # the card's place in this PC, for the live monitor
+        if self.device == "cuda":
+            card = torch.cuda.get_device_properties(0)
+            self.gpu_address = f"{card.pci_domain_id:08x}:{card.pci_bus_id:02x}:{card.pci_device_id:02x}.0"
         self._name = None
         self._model = None
         # Called as work goes on: ("loading", None) or ("cutting", 0 to 1).

@@ -10,6 +10,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
+from .monitor import Monitor
+
 STATIC = Path(__file__).resolve().parent / "static"
 PAGES = {
     "/": ("index.html", "text/html; charset=utf-8"),
@@ -161,6 +163,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(library.list())
         if path == "/api/progress":
             return self._json(library.progress)
+        if path == "/api/usage":
+            return self._json(self.server.monitor.read())
         if path == "/api/background.jpg":
             if not library.background:
                 raise Problem(404, "No background picture.")
@@ -287,4 +291,5 @@ def make_server(worker, engine, port: int, modes=("fast", "quality", "max", "hai
     server = Server(("127.0.0.1", port), Handler)
     server.worker, server.library, server.modes = worker, Library(engine), modes
     server.opening = threading.Lock()
+    server.monitor = Monitor(getattr(engine, "gpu_address", None))
     return server

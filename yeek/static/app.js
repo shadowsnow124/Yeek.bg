@@ -8,13 +8,25 @@ const ABOUT = {
   quality: "Best for most photos.",
   max: "Finest detail in large photos. Slower, and needs about 5 GB of free memory.",
   hair: "Made for hair, fur and see-through things. Slower, and needs about 5 GB of free memory.",
+  compare: "Makes all four for the photo on screen, so you can pick the best one. Slowest.",
 };
-// { key, name, mode, results } and, once opened, { id, width, height }.
+// { key, name, mode, compare, results } and, once opened, { id, width, height }.
 // A file that can't be opened has an error instead. results: { mode: { state, ... } }
 const photos = [];
 let current = null;
-let newMode = settings.mode; // used for photos added from now on
+let newMode, compareNew; // used for photos added from now on
+function setNewMode(mode) {
+  compareNew = mode === "compare";
+  if (!compareNew) newMode = mode;
+  // Switched off: photos still waiting to be compared open normally.
+  if (!compareNew) for (const photo of photos) photo.compare = false;
+}
+// Photos waiting to be compared start with Quality, which is quick and good.
+const firstMode = () => compareNew ? DEFAULTS.mode : newMode;
+newMode = DEFAULTS.mode;
+setNewMode(settings.mode);
 let comparing = false;
+let keepComparing = false; // Compare was clicked in the top bar, so it stays on for the next photo too
 let home = false; // back on the start page, with the photos still open
 let background = "none"; // "none", "ffffff", "color" or "picture"
 let pictureVersion = 0; // 0 until a background picture is chosen
@@ -138,7 +150,7 @@ async function addPhotos(files) {
     home = false;
     select(null);
   }
-  const added = [...files].map((file) => ({ file, photo: { key: ++count, name: file.name, mode: newMode, results: {} } }));
+  const added = [...files].map((file) => ({ file, photo: { key: ++count, name: file.name, mode: firstMode(), compare: compareNew, results: {} } }));
   photos.push(...added.map(({ photo }) => photo));
   render();
   await restored;
@@ -151,7 +163,7 @@ async function addPhotos(files) {
         continue;
       }
       Object.assign(photo, answer);
-      if (!current) current = photo;
+      if (!current) show(photo);
       request(photo, photo.mode);
     } catch (error) {
       photo.error = error.message;
@@ -159,7 +171,7 @@ async function addPhotos(files) {
     render();
   }
   if (!current) { // none of them opened: go back to the others
-    select(photos.find((photo) => photo.id) ?? null);
+    show(photos.find((photo) => photo.id) ?? null);
     render();
   }
 }
@@ -170,10 +182,11 @@ async function restore() {
     const { photos: found, running } = await api("GET", "/api/photos");
     const open = found.map(({ results, ...photo }) => {
       photo.key = ++count;
+      photo.compare = compareNew;
       photo.results = {};
       for (const [mode, answer] of Object.entries(results)) photo.results[mode] = { state: "done", version: ++count, ...answer };
       photo.mode = running?.id === photo.id ? running.mode
-        : results[newMode] ? newMode : Object.keys(results).at(-1) ?? newMode;
+        : results[firstMode()] ? firstMode() : Object.keys(results).at(-1) ?? firstMode();
       return photo;
     });
     photos.unshift(...open);
@@ -181,6 +194,7 @@ async function restore() {
     current ??= busy ?? open[0] ?? null;
     if (busy) request(busy, busy.mode); // first, to pick up the job that is still running
     for (const photo of open) request(photo, photo.mode);
+    if (current) show(current);
   } catch (error) {
     showProblem(error.message);
   }
@@ -194,7 +208,7 @@ function removePhoto(photo) {
   for (let i = waiting.length - 1; i >= 0; i--) if (waiting[i].photo === photo) waiting.splice(i, 1);
   if (current === photo) {
     const usable = photos.filter((other) => other.id);
-    select(usable.find((other) => photos.indexOf(other) >= index) ?? usable.at(-1) ?? null);
+    show(usable.find((other) => photos.indexOf(other) >= index) ?? usable.at(-1) ?? null);
   }
   if (photo.id) api("DELETE", `/api/photos/${photo.id}`).catch(() => {});
   render();
@@ -221,22 +235,33 @@ function showProblem(message) {
 
 function select(photo) {
   current = photo;
-  if (!photo) comparing = false;
+  if (!photo) comparing = keepComparing = false;
   dropUnwanted();
   if (!photo) return;
   if (comparing) Object.keys(MODES).forEach((mode) => request(photo, mode));
   else request(photo, photo.mode);
 }
 
+// Opens a photo. One added while Compare was the default is compared until a cut-out is picked.
+function show(photo) {
+  comparing = Boolean(photo) && (photo.compare || keepComparing);
+  select(photo);
+}
+
 function setMode(mode) {
-  if (home) { // on the start page this only sets the mode for new photos
-    newMode = mode;
-    render();
-    return;
-  }
-  comparing = mode === "compare";
-  if (!comparing) newMode = mode;
-  if (!comparing && current) current.mode = mode;
+  if (home || !current) setNewMode(mode); // on the start page this only sets the mode for new photos
+  else if (mode === "compare") {
+    comparing = keepComparing = true;
+    select(current);
+  } else return pick(mode);
+  render();
+}
+
+// Shows one mode's cut-out for this photo, which also ends comparing it.
+function pick(mode) {
+  newMode = mode;
+  current.mode = mode;
+  current.compare = comparing = keepComparing = false;
   select(current);
   render();
 }
@@ -291,10 +316,10 @@ function render() {
   const place = pictures ? $("top") : $("start");
   if ($("modes").parentElement !== place) place.append($("modes"));
   $("modes").hidden = pictures && !current;
-  $("modes").querySelector('[data-mode="compare"]').hidden = home || !current;
-  if ($("about").textContent !== ABOUT[newMode]) $("about").textContent = ABOUT[newMode];
+  const chosenNew = compareNew ? "compare" : newMode;
+  if ($("about").textContent !== ABOUT[chosenNew]) $("about").textContent = ABOUT[chosenNew];
 
-  const chosen = home ? newMode : comparing ? "compare" : current?.mode ?? newMode;
+  const chosen = home || !current ? chosenNew : comparing ? "compare" : current.mode;
   document.querySelectorAll("[data-mode]").forEach((button, index) => {
     const on = button.dataset.mode === chosen;
     button.setAttribute("aria-pressed", String(on));
@@ -399,7 +424,7 @@ function renderTiles() {
       tile.innerHTML = '<button type="button"><span class="picture-area"></span><span class="caption"></span><span class="facts"></span></button><button type="button" class="main small" hidden>Retry</button>';
       tile.querySelector(".caption").textContent = `Use ${label}`;
       tile.firstElementChild.addEventListener("click", () => {
-        setMode(mode);
+        pick(mode);
         $("save").focus();
       });
       tile.lastElementChild.setAttribute("aria-label", `Retry ${label}`);
@@ -463,7 +488,7 @@ function renderList() {
       open.title = item.querySelector(".name").textContent = photo.name;
       open.addEventListener("click", () => {
         if (!photo.id || photo === current) return;
-        select(photo);
+        show(photo);
         render();
       });
       again.setAttribute("aria-label", `Retry ${photo.name}`);
@@ -625,15 +650,54 @@ $("open-settings").addEventListener("click", () => {
 dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); }); // outside the window
 dialog.addEventListener("change", ({ target }) => {
   changeSetting(target.name, target.type === "checkbox" ? target.checked : target.value);
-  if (target.name === "mode") newMode = settings.mode;
+  if (target.name === "mode") setNewMode(settings.mode);
+  if (target.name === "monitor") watch();
   render();
 });
 $("reset").addEventListener("click", () => {
   for (const key in DEFAULTS) changeSetting(key, DEFAULTS[key]);
-  newMode = settings.mode;
+  setNewMode(settings.mode);
+  watch();
   showSettings();
   render();
 });
+
+// The live monitor, when it is switched on in Settings
+
+const SECONDS = 60; // how far back the small graphs go
+const past = {}; // meter: percentages, oldest first
+let watching = 0; // counts starts, so an older loop stops when a new one begins
+async function watch() {
+  const mine = ++watching;
+  $("monitor").hidden = !settings.monitor;
+  for (const meter of document.querySelectorAll("[data-meter]")) past[meter.dataset.meter] = [];
+  while (settings.monitor && mine === watching) {
+    if (!document.hidden) {
+      const usage = await fetch("/api/usage").then((answer) => answer.ok ? answer.json() : null).catch(() => null);
+      if (mine === watching) renderMonitor(usage);
+    }
+    await new Promise((next) => setTimeout(next, 1000));
+  }
+}
+
+function renderMonitor(usage) {
+  const memory = (of) => of && { percent: of.used / of.total * 100, text: `${of.used.toFixed(1)} of ${of.total.toFixed(1)} GB` };
+  const load = (percent) => ({ percent, text: `${percent}%` });
+  const now = usage ? { cpu: load(usage.cpu), ram: memory(usage.ram), gpu: usage.gpu && load(usage.gpu.load), vram: memory(usage.gpu) } : {};
+  for (const meter of document.querySelectorAll("[data-meter]")) {
+    const name = meter.dataset.meter;
+    const value = now[name];
+    if (usage) meter.hidden = !value; // such as no NVIDIA card
+    meter.querySelector("b").textContent = value?.text ?? "No answer";
+    if (!value) continue;
+    const line = past[name];
+    line.push(value.percent);
+    if (line.length > SECONDS) line.shift();
+    const first = SECONDS - line.length;
+    const points = line.map((percent, i) => `${first + i},${(24 - percent * 0.23).toFixed(1)}`);
+    meter.querySelector("polygon").setAttribute("points", [`${first},24`, ...points, `${SECONDS - 1},24`].join(" "));
+  }
+}
 
 // The example on the start page follows the mouse
 $("example").addEventListener("pointermove", (event) => {
@@ -676,3 +740,4 @@ addEventListener("drop", (event) => {
 
 const restored = restore();
 render();
+watch();

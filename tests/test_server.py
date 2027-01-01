@@ -149,6 +149,10 @@ class ServerTest(unittest.TestCase):
         self.ask("POST", f"/api/photos/{first}/cutout?mode=quality")
         self.assertEqual(done, [200])
 
+    def test_live_usage(self):
+        status, answer, _ = self.ask("GET", "/api/usage")
+        self.assertEqual((status, set(answer)), (200, {"cpu", "ram", "gpu"}))
+
     def test_extremely_long_picture(self):
         photo = self.add(size=(70000, 100))
         self.assertEqual((photo["width"], photo["height"]), (70000, 100))

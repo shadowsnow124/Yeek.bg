@@ -2,14 +2,15 @@
 // The choices in the Settings window, kept by the browser on this PC.
 // Loaded before the page is drawn, so the right colors show at once.
 
-const DEFAULTS = { theme: "light", accent: "berry", checks: "auto", motion: true, mode: "quality", details: false };
+const DEFAULTS = { theme: "light", accent: "berry", checks: "auto", motion: true, mode: "quality", details: false, monitor: false };
 const ALLOWED = {
   theme: ["light", "dark", "auto"],
   accent: ["berry", "blue", "green", "orange", "violet", "black"],
   checks: ["auto", "light", "dark"],
   motion: [true, false],
-  mode: ["fast", "quality", "max", "hair"],
+  mode: ["fast", "quality", "max", "hair", "compare"],
   details: [true, false],
+  monitor: [true, false],
 };
 const settings = { ...DEFAULTS };
 try {

@@ -54,6 +54,7 @@
         <li><a href="#troubleshooting">Troubleshooting</a></li>
       </ul>
     </li>
+    <li><a href="#tested-on">Tested On</a></li>
     <li><a href="#how-it-works">How It Works</a></li>
     <li><a href="#contributing">Contributing</a></li>
     <li><a href="#license">License</a></li>
@@ -74,6 +75,7 @@ What it does:
 * **Handles many photos at once**, each with its own progress bar
 * **Shows before and after** with a line you can drag
 * **Compares all four modes** side by side, so you can pick the best result
+* **Shows live CPU, RAM and GPU use**, if you turn it on in Settings
 * **Has settings** for light or dark, colors, animations, the default mode and speed details
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -150,9 +152,9 @@ Photos are kept in memory only, so save what you want before you close the black
 | Max | Fine detail in large photos | 5 to 12 s | BiRefNet_HR |
 | Hair & fur | Hair, fur and see-through things | 5 to 12 s | BiRefNet_HR-matting |
 
-\* On a laptop with an RTX 3050 Ti (4 GB). Switching modes adds a few seconds, because only one model is kept in memory.
+\* On [this laptop](#tested-on). Switching modes adds a few seconds, because only one model is kept in memory.
 
-No mode wins every time. If a photo looks wrong, try **Compare**.
+No mode wins every time. If a photo looks wrong, try **Compare**. To compare every photo you open, choose Compare as the default mode in Settings.
 
 ### Troubleshooting
 
@@ -164,6 +166,24 @@ No mode wins every time. If a photo looks wrong, try **Compare**.
 | "Made with Fast instead" | The graphics card ran out of memory. Close games or other heavy programs, then press Retry. |
 | "Another program is using port 8765" | Close that program, then start Yeek.bg again. |
 | A pale outline or leftover background | Try another mode with Compare. |
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- TESTED ON -->
+## Tested On
+
+Yeek.bg was built and tested on one laptop:
+
+| Part | Details |
+|---|---|
+| Graphics card | NVIDIA GeForce RTX 3050 Ti Laptop, 4 GB |
+| Processor | AMD Ryzen 7 4800H |
+| RAM | 16 GB |
+| System | Windows 11 Home, 64-bit |
+| NVIDIA driver | 621.47 |
+| Software | Python 3.15.2, PyTorch 2.14.1 (CUDA 13.0) |
+
+It hasn't been tested on other PCs yet, or without an NVIDIA card. If you try it on yours, [tell me how it went](https://github.com/shadowsnow124/Yeek.bg/issues).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -188,6 +208,7 @@ The page talks to a small web server on your own PC (`127.0.0.1`), which other c
 | `yeek/engine.py` | Loads and runs the models |
 | `yeek/images.py` | Opens photos, cleans edges, adds backgrounds |
 | `yeek/server.py` | The local web server |
+| `yeek/monitor.py` | Reads CPU, RAM and GPU use for the live monitor |
 | `yeek/worker.py` | Keeps PyTorch on the main thread, where it is stable |
 | `yeek/static/` | The page |
 
