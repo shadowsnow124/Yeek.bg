@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Yeek.bg logo: a rubber duck being cut out of its background">
+  <defs>
+    <clipPath id="tile"><rect width="160" height="160" rx="36"/></clipPath>
+    <clipPath id="cut"><path d="M95 0h65v160H65z"/></clipPath>
+    <pattern id="checks" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path fill="#fff" d="M0 0h32v32H0z"/><path fill="#d3dae4" d="M0 0h16v16H0zM16 16h16v16H16z"/>
+    </pattern>
+  </defs>
+  <g clip-path="url(#tile)">
+    <path fill="#b9146f" d="M0 0h160v160H0z"/>
+    <path fill="url(#checks)" clip-path="url(#cut)" d="M0 0h160v160H0z"/>
+    <g transform="translate(9 26) scale(.355)">
+      <path fill="#e9a400" d="M74 190c-22-8-34-30-36-46 22 12 40 12 58 8z"/>
+      <path fill="#ffc62b" d="M70 196c0-38 34-54 76-52 24 1 42 2 52-10a74 74 0 1 1 112 14c20 20 26 46 20 72-10 44-58 62-124 62S70 246 70 196z"/>
+      <path fill="#f0ac0c" d="M122 200c10-22 46-30 82-20 14 4 22 14 18 26-8 26-36 38-64 34-24-4-44-20-36-40z"/>
+      <path fill="#f2701d" d="M320 88c20-6 42-4 54 6-8 16-30 24-54 20z"/>
+      <circle cx="284" cy="78" r="13" fill="#1a2130"/>
+    </g>
+    <path d="M96-4L64 164" stroke="#fff" stroke-width="5" stroke-dasharray="11 7" fill="none"/>
+  </g>
+</svg>
